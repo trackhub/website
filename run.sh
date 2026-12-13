@@ -7,18 +7,36 @@ set -e
 # In this case assign WEB_UID to 1000
 [[ $UID == 0 ]] && export WEB_UID=1000 || export WEB_UID=$UID
 
-docker build --tag=trackhub-web ./docker/web/
-podman compose -p track build
+if command -v podman >/dev/null 2>&1; then
+    RUNTIME="podman"
+    COMPOSE_CMD=(podman compose)
+elif command -v docker >/dev/null 2>&1; then
+    RUNTIME="docker"
+    if docker compose version >/dev/null 2>&1; then
+        COMPOSE_CMD=(docker compose)
+    else
+        COMPOSE_CMD=(docker-compose)
+    fi
+else
+    echo "Error: neither podman nor docker is installed." >&2
+    exit 1
+fi
+
+echo "Runtime: $RUNTIME"
+echo "COMPOSE: $COMPOSE_CMD"
+
+$RUNTIME build --tag=trackhub-web ./docker/web/
+"${COMPOSE_CMD[@]}" -p track build
 
 if [[ "$1" == "-p" ]]; then
-    docker-compose -p track -f docker-compose.yml -f docker-compose-prod.yml build
-    docker-compose -p track -f docker-compose.yml -f docker-compose-prod.yml up
+    "${COMPOSE_CMD[@]}" -p track -f docker-compose.yml -f docker-compose-prod.yml build
+    "${COMPOSE_CMD[@]}" -p track -f docker-compose.yml -f docker-compose-prod.yml up
     exit
 fi
 
 if [ $# -eq 0 ]
   then
-    podman compose -p track up
+    "${COMPOSE_CMD[@]}" -p track up
 else
-  podman compose -p track "$@"
+  "${COMPOSE_CMD[@]}" -p track "$@"
 fi
