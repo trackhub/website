@@ -2,6 +2,8 @@ services:
   web:
     restart: unless-stopped
     build: docker/web/dev
+    userns_mode: keep-id
+    user: "0:0"
     volumes:
     - ./:/var/www
     environment:

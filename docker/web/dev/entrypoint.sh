@@ -2,7 +2,7 @@
 
 set -e
 
-usermod -u $WEB_UID www-data
+usermod -o -u $WEB_UID www-data
 
 until nc -z sql 3306
 do

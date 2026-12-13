@@ -8,7 +8,7 @@ set -e
 [[ $UID == 0 ]] && export WEB_UID=1000 || export WEB_UID=$UID
 
 docker build --tag=trackhub-web ./docker/web/
-docker-compose -p track build
+podman compose -p track build
 
 if [[ "$1" == "-p" ]]; then
     docker-compose -p track -f docker-compose.yml -f docker-compose-prod.yml build
@@ -18,7 +18,7 @@ fi
 
 if [ $# -eq 0 ]
   then
-    docker-compose -p track up
+    podman compose -p track up
 else
-  docker-compose -p track "$@"
+  podman compose -p track "$@"
 fi
