@@ -10,6 +10,7 @@ use App\Entity\Video\Youtube;
 use App\Form\Type\TrackVersion;
 use App\Repository\PlaceRepository;
 use App\Repository\Track\SlugRepository;
+use App\Repository\Track\VersionRepository;
 use App\Repository\TrackRepository;
 use App\Service\TackHubApi\Client;
 use App\Track\ElevationDataGenerator;
@@ -507,20 +508,16 @@ class Track extends AbstractController
         return $response;
     }
 
-    public function downloadBatch(Request $request, PlaceRepository $placeRepo)
+    public function downloadBatch(Request $request, Client $tackHubClient, VersionRepository $versionRepo)
     {
-        $versions = $request->request->get('versions');
-        $versionRepo = $this->getDoctrine()->getRepository(Version::class);
+        $versions = $request->query->all('versions');
         $versionsCollection = $versionRepo->findBy(['id' => $versions]);
 
         $exporter = new Exporter($versionsCollection);
 
         if (!empty($versionsCollection)) {
             $track = $versionsCollection[0]->getTrack();
-            $placesQueryBuilder = $placeRepo->createQueryBuilder('p');
-            $placeRepo->nearTrack($placesQueryBuilder, $track, self::ALLOWED_PLACE_NEAR_TRACK_TOLERANCE);
-
-            $places = $placesQueryBuilder->getQuery()->getResult();
+            $places = $tackHubClient->listPlacesNearTrack((string) $track->getId());
 
             $exporter->addPlaces($places);
         }

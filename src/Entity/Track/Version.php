@@ -6,10 +6,11 @@ use App\Entity\File\TrackFile;
 use App\Entity\Track;
 use App\Entity\User\User;
 use App\EntityTraits\SendByTrait;
+use App\Repository\Track\VersionRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: VersionRepository::class)]
 class Version
 {
     use SendByTrait;
