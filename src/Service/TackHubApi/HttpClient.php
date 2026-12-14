@@ -21,12 +21,12 @@ class HttpClient implements Client
         ]);
     }
 
-    public function getPlace(string $id): Place
+    public function getPlace(string $id, ?string $locale = null): Place
     {
         $data = $this->sendGraphqlQuery(
             <<<'GRAPHQL'
-                query GetPlace($idOrSlug: String!) {
-                  place(idOrSlug: $idOrSlug) {
+                query GetPlace($idOrSlug: String!, $locale: Locale) {
+                  place(idOrSlug: $idOrSlug, locale: $locale) {
                     id
                     slugOrId
                     slug
@@ -44,7 +44,10 @@ class HttpClient implements Client
                   }
                 }
                 GRAPHQL,
-            ['idOrSlug' => $id],
+            [
+                'idOrSlug' => $id,
+                'locale' => $locale,
+            ],
             'getPlace'
         );
 

@@ -8,7 +8,7 @@ use App\Service\TackHubApi\Response\Place;
 
 interface Client
 {
-    public function getPlace(string $id): Place;
+    public function getPlace(string $id, ?string $locale = null): Place;
 
     /**
      * @return Place[]
