@@ -484,7 +484,7 @@ class Track extends AbstractController
         );
     }
 
-    public function download($id, TrackRepository $repo, PlaceRepository $placeRepo)
+    public function download($id, TrackRepository $repo, Client $tackHubClient)
     {
         $track = $repo->findOneBy(['id' => $id]);
 

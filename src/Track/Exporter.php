@@ -2,8 +2,8 @@
 
 namespace App\Track;
 
-use App\Entity\Place;
 use App\Entity\Track\Version;
+use App\Service\TackHubApi\Response\Place;
 
 class Exporter
 {
@@ -90,11 +90,11 @@ class Exporter
         foreach ($this->places as $place) {
             /* @var $place Place */
             $wayPointXml = $xml->addChild('wpt');
-            $wayPointXml->addAttribute('lat', $place->getLat());
-            $wayPointXml->addAttribute('lon', $place->getLng());
+            $wayPointXml->addAttribute('lat', $place->lat);
+            $wayPointXml->addAttribute('lon', $place->lng);
             $wayPointXml->addChild(
                 'name',
-                $place->getNameEn() ?? 'waypoint'
+                $place->name ?? 'waypoint'
             );
         }
 
