@@ -4,6 +4,7 @@ namespace App\Tests\phpunit\test\Track\ElevationNoiseReduction;
 
 use App\Entity\Track\Point;
 use App\Track\ElevationNoiseReduction\ElevationDiffReducer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ElevationDiffReducerTest extends TestCase
@@ -17,9 +18,7 @@ class ElevationDiffReducerTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider shouldCountDataProvider
-     */
+    #[DataProvider('shouldCountDataProvider')]
     public function testShouldCount(bool $expectedResult, float $minimumElevation, float $aElevation, float $bElevation)
     {
         $a = new Point(0, 1, 1);

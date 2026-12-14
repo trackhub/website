@@ -4,6 +4,7 @@ namespace App\Tests\phpunit\test\Track\TwoPointsChecker;
 
 use App\Entity\Track\Point;
 use App\Track\TwoPointsChecker\ElevationChecker;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ElevationCheckerTest extends TestCase
@@ -44,9 +45,7 @@ class ElevationCheckerTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider pointsDataProvider
-     */
+    #[DataProvider('pointsDataProvider')]
     public function testIsRealPoint(bool $result, float $maxAngle, float $latA, float $lngA, float $elevA, float $latB, float $lngB, float $elevB)
     {
         $pointA = new Point(0, $latA, $lngA);

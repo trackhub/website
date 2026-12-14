@@ -6,6 +6,7 @@ use App\Track\Processor;
 use App\Entity\Track\Version;
 use App\Entity\User\User;
 use PHPUnit\Framework\Error\Warning;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -219,9 +220,8 @@ class ProcessorTest extends TestCase
      *
      * Longitude has range of -180 to +180 degreess, and latitude -90 to 90.
      * Pass invalid values and catch exception
-     *
-     * @dataProvider processorInvalidValueProvider
      */
+    #[DataProvider('processorInvalidValueProvider')]
     public function testProcessorInvalidValue(string $xml)
     {
         $processor = new Processor();
@@ -277,9 +277,8 @@ class ProcessorTest extends TestCase
      * The expected distance between each 2 points are precalculated
      * using Haversine formula:
      * https://en.wikipedia.org/wiki/Haversine_formula
-     *
-     * @dataProvider processorDistanceProvider
      */
+    #[DataProvider('processorDistanceProvider')]
     public function testProcessorDistance($a, $b, $expected)
     {
         $processor = new Processor();

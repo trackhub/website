@@ -3,6 +3,7 @@
 namespace App\Tests\test\Entity;
 
 use App\Entity\User\User;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use App\Entity\Track;
 
@@ -21,7 +22,7 @@ class TrackTest extends TestCase
         return $track;
     }
 
-    private function assertArraysAreIdentical($a, $b)
+    private function assertArraysContainSameElements($a, $b)
     {
         foreach ($a as $aKey => $aValue) {
             $this->assertNotFalse(
@@ -46,9 +47,7 @@ class TrackTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider downhillUphillMethodProvider
-     */
+    #[DataProvider('downhillUphillMethodProvider')]
     public function testGetDownhillVersions($addTrackMethod, $getVersionsMethod)
     {
         $track = new Track(new User());
@@ -60,12 +59,10 @@ class TrackTest extends TestCase
 
         $track->{$addTrackMethod}($downhillVersionOne);
 
-        $this->assertArraysAreIdentical($expectedVersions, $track->{$getVersionsMethod}());
+        $this->assertArraysContainSameElements($expectedVersions, $track->{$getVersionsMethod}());
     }
 
-    /**
-     * @dataProvider downhillUphillMethodProvider
-     */
+    #[DataProvider('downhillUphillMethodProvider')]
     public function testGetDownhillVersionsMultiple($addTrackMethod, $getVersionsMethod)
     {
         $track = new Track(new User());
@@ -82,12 +79,10 @@ class TrackTest extends TestCase
         $track->{$addTrackMethod}($downhillVersionOne);
         $track->{$addTrackMethod}($dhVersionTwo);
 
-        $this->assertArraysAreIdentical($expectedVersions, $track->{$getVersionsMethod}());
+        $this->assertArraysContainSameElements($expectedVersions, $track->{$getVersionsMethod}());
     }
 
-    /**
-     * @dataProvider downhillUphillMethodProvider
-     */
+    #[DataProvider('downhillUphillMethodProvider')]
     public function testGetDownhillVersionsRecursive($addTrackMethod, $getVersionsMethod)
     {
         $track = new Track(new User());
@@ -107,12 +102,10 @@ class TrackTest extends TestCase
         $track->{$addTrackMethod}($downhillVersionOne);
         $track->{$addTrackMethod}($dhVersionTwo);
 
-        $this->assertArraysAreIdentical($expectedVersions, $track->{$getVersionsMethod}());
+        $this->assertArraysContainSameElements($expectedVersions, $track->{$getVersionsMethod}());
     }
 
-    /**
-     * @dataProvider downhillUphillMethodProvider
-     */
+    #[DataProvider('downhillUphillMethodProvider')]
     public function testGetDownhillVersionsInfinitiveLoop($addTrackMethod, $getVersionsMethod)
     {
         $track = new Track(new User());
@@ -125,7 +118,7 @@ class TrackTest extends TestCase
 
         $track->{$addTrackMethod}($downhillVersionOne);
 
-        $this->assertArraysAreIdentical($expectedVersions, $track->{$getVersionsMethod}());
+        $this->assertArraysContainSameElements($expectedVersions, $track->{$getVersionsMethod}());
     }
 
     public static function getNameDataProvider()
@@ -144,9 +137,7 @@ class TrackTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider getNameDataProvider
-     */
+    #[DataProvider('getNameDataProvider')]
     public function testGetName($exptected, $desiredLang, $nameEn, $nameBg)
     {
         $track = new Track(new User());
