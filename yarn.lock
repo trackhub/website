@@ -3585,9 +3585,9 @@ neo-async@^2.6.2:
   integrity sha512-Yd3UES5mWCSqR+qNT93S3UoYUkqAZ9lLg8a7g9rimsWmYGK8cVToA4/sF3RrshdyV3sAGMXVUmpMYOw+dLpOuw==
 
 node-forge@^1:
-  version "1.4.4"
-  resolved "https://registry.yarnpkg.com/node-forge/-/node-forge-1.4.4.tgz#4f4c87f12432a21acc61fff9a0a00803e19d46da"
-  integrity sha512-T6VRRpF3+czIGcXW/LOeoD7Ej28d8CF1UMEAbJyJRUtYMvyXAgxUPW2kbUibumvV9LiUQAznJOFyeYclzSJMMg==
+  version "1.4.5"
+  resolved "https://registry.yarnpkg.com/node-forge/-/node-forge-1.4.5.tgz#eb38b8b5966aed9d9f37a27096b53418029060be"
+  integrity sha512-z5BfO63F15VDXH2JaidFCClCyILPNIKoy1IewBTLXecAmQGNsSGbepQR+jOpam3QXvs94vj1VP6j6i4QtOojmA==
 
 node-gyp@^8.4.1:
   version "8.4.1"
@@ -5164,9 +5164,9 @@ verror@1.10.0:
     extsprintf "^1.2.0"
 
 watchpack@^2.6.4:
-  version "2.6.4"
-  resolved "https://registry.yarnpkg.com/watchpack/-/watchpack-2.6.4.tgz#025ae764299eb2ee566d9be5a2a8480f65390a9e"
-  integrity sha512-5H3Tce2GfzWbcr9VnSqyak2whFaONw4BdmI5BDnMXold4qSlCFd64XaMQESRh2vkDKmdUkv6rUo17UvZ9f9nXw==
+  version "2.8.0"
+  resolved "https://registry.yarnpkg.com/watchpack/-/watchpack-2.8.0.tgz#ec41121ea98c6df5ff491bffefcebc04092d16d4"
+  integrity sha512-4FxpPce9Z1mlqDKSKJDmsFrnlkQnWW41Ne3AnLGV1jQFNgzp4YJOw78Em68PiuWVPIzyc/4NwjU556BImZCT3w==
   dependencies:
     graceful-fs "^4.1.2"
 
