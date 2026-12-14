@@ -9,6 +9,7 @@ use App\Repository\Track\SlugRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Knp\Component\Pager\PaginatorInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormError;
@@ -171,9 +172,10 @@ class Place extends AbstractController
         );
     }
 
-    public function view(string $id, Request $request, Client $client)
+    public function view(string $id, Request $request, Client $client, LoggerInterface $logger)
     {
-        $place = $client->getPlace($id);
+        $locale = $request->getLocale();
+        $place = $client->getPlace($id, $locale);
 
         $canonicalUrl = null;
         if ($place->slug) {
