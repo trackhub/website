@@ -69,7 +69,7 @@
 
                     document.getElementById('latest_track_hiking').append(el);
                 }
-            });
+            });r
         </script>
 
         {% if latestImages is defined and latestImages is not empty %}
@@ -78,13 +78,13 @@
                 {% for image in latestImages %}
                     <a href="{{ path('gps-view', { id: image.track.slugOrId }) }}"
                         title="{{- 'View the trail'|trans -}}
-                            {%- if image.track.name(app.request.locale) is not empty -%}
-                                {{ ' &quot;' }} {{- image.track.name(app.request.locale) -}}{{- '&quot;' -}}
+                            {%- if image.track.name is not empty -%}
+                                {{ ' &quot;' }} {{- image.track.name -}}{{- '&quot;' -}}
                             {%- endif -%}"
                     >
                         <img
-                            src="{{ app_track_image(image, 300, 300) }}"
-                            alt="{{ 'Picture from'|trans }} {{ image.track.name(app.request.locale) }}"
+                            src="{{ app_track_image_api(image, 300, 300) }}"
+                            alt="{{ 'Picture from'|trans }} {{ image.track.name }}"
                             loading="lazy"
                         >
                     </a>

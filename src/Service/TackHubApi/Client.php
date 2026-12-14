@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\TackHubApi;
 
 use App\Service\TackHubApi\Response\Place;
+use App\Service\TackHubApi\Response\TrackImage;
 
 interface Client
 {
@@ -14,4 +15,9 @@ interface Client
      * @return Place[]
      */
     public function listPlacesNearTrack(string $trackId): array;
+
+    /**
+     * @return TrackImage[]
+     */
+    public function latestTrackImages(string $locale, ?int $limit = null, ?int $offset = null): array;
 }
