@@ -11,6 +11,7 @@ use App\Form\Type\TrackVersion;
 use App\Repository\PlaceRepository;
 use App\Repository\Track\SlugRepository;
 use App\Repository\TrackRepository;
+use App\Service\TackHubApi\Client;
 use App\Track\ElevationDataGenerator;
 use App\Track\Exporter;
 use App\Track\Processor;
@@ -376,7 +377,7 @@ class Track extends AbstractController
         ]);
     }
 
-    public function view($id, Request $request, TrackRepository $repo, PlaceRepository $placeRepo, ElevationDataGenerator $elevationGenerator)
+    public function view($id, Request $request, TrackRepository $repo, Client $tackHubClient, ElevationDataGenerator $elevationGenerator)
     {
         $track = $repo->findByIdOrSlug($id);
 
@@ -392,10 +393,7 @@ class Track extends AbstractController
             );
         }
 
-        $placesQueryBuilder = $placeRepo->createQueryBuilder('p');
-        $placeRepo->nearTrack($placesQueryBuilder, $track, self::ALLOWED_PLACE_NEAR_TRACK_TOLERANCE);
-
-        $places = $placesQueryBuilder->getQuery()->getResult();
+        $places = $tackHubClient->listPlacesNearTrack((string) $track->getId());
 
         $pointsCollection = [];
 
@@ -492,10 +490,7 @@ class Track extends AbstractController
 
         $exporter = new Exporter($track->getVersions());
 
-        $placesQueryBuilder = $placeRepo->createQueryBuilder('p');
-        $placeRepo->nearTrack($placesQueryBuilder, $track, self::ALLOWED_PLACE_NEAR_TRACK_TOLERANCE);
-
-        $places = $placesQueryBuilder->getQuery()->getResult();
+        $places = $tackHubClient->listPlacesNearTrack((string) $track->getId());
 
         $exporter->addPlaces($places);
         $exported = $exporter->export(Exporter::FORMAT_GPX);

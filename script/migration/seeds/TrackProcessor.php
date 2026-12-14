@@ -22,7 +22,7 @@ class TrackProcessor extends AbstractSeed
         );
 
         if ($returnCode !== 0) {
-            throw new \Exception($output);
+            throw new \Exception(print_r($output, true));
         }
     }
 }

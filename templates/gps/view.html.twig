@@ -107,7 +107,7 @@
         {% if place.isAttraction and place.images is not empty %}
             {{ 'Pictures from'|trans }}
             <a href="{{ path('app_place_view', {id: place.id}) }}">
-                {{ place.name(app.request.locale) }}
+                {{ place.name }}
             </a>
             <div class="uploaded_images" >
                 {% for image in place.images %}
@@ -164,8 +164,8 @@
                     ahrefPop.href = '/{{ app.request.locale }}/place/view/' + '{{ place.id }}';
                     ahrefPop.innerText = 'View details';
 
-                    {% if place.name(app.request.locale) %}
-                        ahrefPop.innerText = {{ place.name(app.request.locale)|json_encode|raw }};
+                    {% if place.name %}
+                        ahrefPop.innerText = {{ place.name|json_encode|raw }};
                     {% endif %}
 
                     const popup = L.popup()

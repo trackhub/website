@@ -23,8 +23,8 @@ class HttpClient implements Client
 
     public function getPlace(string $id): Place
     {
-        $body = json_encode([
-            'query' => <<<'GRAPHQL'
+        $data = $this->sendGraphqlQuery(
+            <<<'GRAPHQL'
                 query GetPlace($idOrSlug: String!) {
                   place(idOrSlug: $idOrSlug) {
                     id
@@ -44,7 +44,64 @@ class HttpClient implements Client
                   }
                 }
                 GRAPHQL,
-            'variables' => ['idOrSlug' => $id],
+            ['idOrSlug' => $id],
+            'getPlace'
+        );
+
+        $place = $data['place'] ?? null;
+        if (!is_array($place)) {
+            throw new RuntimeException('GraphQL getPlace response did not contain data.place.');
+        }
+
+        return $this->hydratePlace($place);
+    }
+
+    /**
+     * @return Place[]
+     */
+    public function listPlacesNearTrack(string $trackId): array
+    {
+        $data = $this->sendGraphqlQuery(
+            <<<'GRAPHQL'
+                query ListPlacesNearTrack($trackId: String!) {
+                  listPlacesNearTrack(trackId: $trackId) {
+                    id
+                    slugOrId
+                    slug
+                    type
+                    name
+                    description
+                    icon
+                    lat
+                    lng
+                    attraction
+                    images {
+                        placeId
+                        filepath
+                    }
+                  }
+                }
+                GRAPHQL,
+            ['trackId' => $trackId],
+            'listPlacesNearTrack'
+        );
+
+        $places = $data['listPlacesNearTrack'] ?? null;
+        if (!is_array($places)) {
+            throw new RuntimeException('GraphQL listPlacesNearTrack response did not contain data.listPlacesNearTrack.');
+        }
+
+        return array_map(
+            fn (array $place): Place => $this->hydratePlace($place),
+            $places
+        );
+    }
+
+    private function sendGraphqlQuery(string $query, array $variables, string $operation): array
+    {
+        $body = json_encode([
+            'query' => $query,
+            'variables' => $variables,
         ], JSON_THROW_ON_ERROR);
 
         $response = $this->client->sendRequest(
@@ -67,16 +124,16 @@ class HttpClient implements Client
         );
 
         if (!empty($payload['errors'])) {
-            throw new RuntimeException('GraphQL getPlace request failed: ' . json_encode($payload['errors']));
+            throw new RuntimeException(sprintf('GraphQL %s request failed: %s', $operation, json_encode($payload['errors'])));
         }
 
-        $place = $payload['data']['place'] ?? null;
-        if (!is_array($place)) {
-            throw new RuntimeException('GraphQL getPlace response did not contain data.place.');
-        }
+        return $payload['data'] ?? [];
+    }
 
+    private function hydratePlace(array $place): Place
+    {
         $images = [];
-        foreach ($place['images'] as $image) {
+        foreach ($place['images'] ?? [] as $image) {
             $images[] = new PlaceImage(
                 $image['placeId'],
                 $image['filepath'],
