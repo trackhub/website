@@ -6,7 +6,7 @@ namespace App\Service\TackHubApi\Response;
 
 class Place
 {
-    private string $id;
+    public readonly string $id;
 
     public readonly ?string $slug;
     public readonly string $slugOrId;
@@ -62,5 +62,10 @@ class Place
             $allImages[] = $image;
         }
         $this->images = $allImages;
+    }
+
+    public function isAttraction(): bool
+    {
+        return $this->attraction;
     }
 }

@@ -33,6 +33,7 @@ class Point implements PointInterface
      */
     public function __construct(int $order, float $lat, float $lng)
     {
+        $this->id = uniqid();
         $this->order = $order;
         $this->lat = $lat;
         $this->lng = $lng;
