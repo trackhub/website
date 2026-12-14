@@ -64,7 +64,8 @@ class Place
         $this->images = $allImages;
     }
 
-    public function isAttraction(): bool {
+    public function isAttraction(): bool
+    {
         return $this->attraction;
     }
 }
