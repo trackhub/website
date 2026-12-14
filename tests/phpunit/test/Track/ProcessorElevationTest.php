@@ -5,6 +5,7 @@ namespace App\Tests\phpunit\test\Track;
 use App\Entity\Track\Version;
 use App\Entity\User\User;
 use App\Track\Processor;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ProcessorElevationTest extends TestCase
@@ -56,9 +57,7 @@ class ProcessorElevationTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider elevationTestCases
-     */
+    #[DataProvider('elevationTestCases')]
     public function testPointNullableElevation($xml, $expectedPositiveElev, $expectedNegativeElev)
     {
         $processor = new Processor();

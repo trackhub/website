@@ -33,7 +33,7 @@
         "twig/twig": "^3.1.12"
     },
     "require-dev": {
-        "phpunit/phpunit": "^10.0",
+        "phpunit/phpunit": "^13.0",
         "symfony/debug-bundle": "*",
         "symfony/maker-bundle": "*",
         "symfony/process": "*",
