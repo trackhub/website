@@ -2,25 +2,23 @@
 
 namespace App\Controller;
 
-use App\Repository\Place\ImageRepository as PlaceImageRepo;
 use App\Service\TackHubApi\Client;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class Home extends AbstractController
 {
-    public function index()
+    public function index(): Response
     {
         return $this->redirectToRoute('home');
     }
 
-    public function home(Request $request, Client $tackHubClient, PlaceImageRepo $placeImageRepo)
+    public function home(Request $request, Client $tackHubClient): Response
     {
-        // average picture width is 300px
-        // 1920 / 300 = 6.4
-        // 3840 / 300 = 12.8
+        // improvement: combine these 2 requests in 1r
         $images = $tackHubClient->latestTrackImages($request->getLocale(), 10);
-        $placeImages = $placeImageRepo->getLatestImages(10);
+        $placeImages = $tackHubClient->latestPlaceImages($request->getLocale(), 10);
 
         return $this->render(
             'home/home.html.twig',
