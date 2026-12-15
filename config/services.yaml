@@ -102,6 +102,13 @@ services:
         tags:
             - { name: twig.extension }
 
+    App\Twig\TrackImageApiExtension:
+        class: App\Twig\TrackImageApiExtension
+        arguments:
+            - '%track_images_thumbnails_directory_url%'
+        tags:
+            - { name: twig.extension }
+
     App\Twig\AlternateExtension:
         tags:
             - { name: twig.extension }

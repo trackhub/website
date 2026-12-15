@@ -8,7 +8,6 @@ use App\Entity\Track\VersionRating;
 use App\Entity\Track\Version;
 use App\Entity\Video\Youtube;
 use App\Form\Type\TrackVersion;
-use App\Repository\PlaceRepository;
 use App\Repository\Track\SlugRepository;
 use App\Repository\Track\VersionRepository;
 use App\Repository\TrackRepository;
@@ -33,14 +32,6 @@ use Tekstove\UrlVideoParser\Youtube\YoutubeParser;
 
 class Track extends AbstractController
 {
-    /**
-     * 1 degree is ~111km
-     * 0.005 ~ 0.5km
-     * 0.01 ~ 1km
-     * 0.02 ~ 2km
-     */
-    protected const ALLOWED_PLACE_NEAR_TRACK_TOLERANCE = 0.02;
-
     public function new(Request $request, LoggerInterface $logger, SlugRepository $slugRepo, Processor $processor)
     {
         $form = $this->createForm(\App\Form\Type\Track::class);

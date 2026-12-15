@@ -6,6 +6,8 @@ namespace App\Service\TackHubApi;
 
 use App\Service\TackHubApi\Response\Place;
 use App\Service\TackHubApi\Response\PlaceImage;
+use App\Service\TackHubApi\Response\Track;
+use App\Service\TackHubApi\Response\TrackImage;
 use GuzzleHttp\Psr7\Request;
 use Psr\Http\Client\ClientInterface;
 use RuntimeException;
@@ -97,6 +99,56 @@ class HttpClient implements Client
         return array_map(
             fn (array $place): Place => $this->hydratePlace($place),
             $places
+        );
+    }
+
+    /**
+     * @return TrackImage[]
+     */
+    public function latestTrackImages(string $locale, ?int $limit = null, ?int $offset = null): array
+    {
+        $data = $this->sendGraphqlQuery(
+            <<<'GRAPHQL'
+                query LatestTrackImages($limit: Int, $offset: Int, $locale: Locale!) {
+                  latestTrackImages(limit: $limit, offset: $offset, locale: $locale) {
+                    id
+                    trackId
+                    filepath
+                    track {
+                      id
+                      slugOrId
+                      name
+                      type
+                    }
+                  }
+                }
+                GRAPHQL,
+            [
+                'limit' => $limit,
+                'offset' => $offset,
+                'locale' => $locale,
+            ],
+            'latestTrackImages'
+        );
+
+        $images = $data['latestTrackImages'] ?? null;
+        if (!is_array($images)) {
+            throw new RuntimeException('GraphQL latestTrackImages response did not contain data.latestTrackImages.');
+        }
+
+        return array_map(
+            fn (array $image): TrackImage => new TrackImage(
+                (string) $image['id'],
+                $image['trackId'],
+                $image['filepath'],
+                new Track(
+                    $image['track']['id'],
+                    $image['track']['slugOrId'],
+                    $image['track']['name'] ?? null,
+                    (int) $image['track']['type'],
+                ),
+            ),
+            $images
         );
     }
 
