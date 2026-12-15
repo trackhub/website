@@ -58,12 +58,6 @@ services:
         arguments:
             - App\Entity\Track\Slug
 
-    App\Repository\Track\ImageRepository:
-        class: App\Repository\Track\ImageRepository
-        factory: ['@doctrine.orm.default_entity_manager', getRepository]
-        arguments:
-            - App\Entity\Track\Image
-
     App\Repository\Track\VersionRepository:
         class: App\Repository\Track\VersionRepository
         factory: ['@doctrine.orm.default_entity_manager', getRepository]

@@ -2,8 +2,6 @@
 
 namespace App\Entity\User;
 
-use App\Entity\Track\VersionRating;
-use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -36,12 +34,8 @@ class User implements UserInterface
     #[ORM\Column(type: 'boolean')]
     private bool $deletion = false;
 
-    #[ORM\OneToMany(targetEntity: VersionRating::class, mappedBy: 'user', cascade: ['persist', 'remove'], orphanRemoval: true)]
-    private $ratings;
-
     public function __construct()
     {
-        $this->ratings = new ArrayCollection();
     }
 
     /**
@@ -189,14 +183,6 @@ class User implements UserInterface
     {
         // If you store any temporary, sensitive data on the user, clear it here
         // $this->plainPassword = null;
-    }
-
-    /**
-     * @return ArrayCollection|VersionRating[]
-     */
-    public function getRatings()
-    {
-        return $this->ratings;
     }
 
     public function markForDeletion()

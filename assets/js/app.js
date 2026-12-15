@@ -33,7 +33,6 @@ L.Icon.Default.mergeOptions({
 
 window.AppTrack = require('./components/appTrack.js');
 window.AppPlace = require('./map/appPoint.js');
-window.StarRating = require('./components/starRating');
 
 window.jsUpload = require('./components/fileUpload');
 window.bsCustomFileInput = require('bs-custom-file-input');

@@ -7,7 +7,7 @@ use App\Entity\User\User;
 use App\EntityTraits\SendByTrait;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: \App\Repository\Track\ImageRepository::class)]
+#[ORM\Entity()]
 #[ORM\Table(name: 'track_image')]
 class Image
 {
