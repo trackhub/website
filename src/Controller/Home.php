@@ -5,15 +5,16 @@ namespace App\Controller;
 use App\Service\TackHubApi\Client;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class Home extends AbstractController
 {
-    public function index()
+    public function index(): Response
     {
         return $this->redirectToRoute('home');
     }
 
-    public function home(Request $request, Client $tackHubClient)
+    public function home(Request $request, Client $tackHubClient): Response
     {
         // improvement: combine these 2 requests in 1r
         $images = $tackHubClient->latestTrackImages($request->getLocale(), 10);
