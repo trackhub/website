@@ -98,13 +98,13 @@
                 {% for image in latestPlaceImages %}
                     <a href="{{ path('app_place_view', { id: image.place.slugOrId }) }}"
                        title="{{- 'View place details'|trans -}}
-                            {%- if image.place.name(app.request.locale) is not empty -%}
-                                {{ ' &quot;' }} {{- image.place.name(app.request.locale) -}}{{- '&quot;' -}}
+                            {%- if image.place.name is not empty -%}
+                                {{ ' &quot;' }} {{- image.place.name -}}{{- '&quot;' -}}
                             {%- endif -%}"
                     >
                         <img
-                                src="{{ app_place_image(image, 300, 300) }}"
-                                alt="{{ 'Picture from'|trans }} {{ image.place.name(app.request.locale) }}"
+                                src="{{ app_place_image_api(image, 300, 300) }}"
+                                alt="{{ 'Picture from'|trans }} {{ image.place.name }}"
                                 loading="lazy"
                         >
                     </a>

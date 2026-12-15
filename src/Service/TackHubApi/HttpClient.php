@@ -152,6 +152,56 @@ class HttpClient implements Client
         );
     }
 
+    /**
+     * @return PlaceImage[]
+     */
+    public function latestPlaceImages(string $locale, ?int $limit = null, ?int $offset = null): array
+    {
+        $data = $this->sendGraphqlQuery(
+            <<<'GRAPHQL'
+                query LatestPlaceImages($limit: Int, $offset: Int, $locale: Locale!) {
+                  latestPlaceImages(limit: $limit, offset: $offset, locale: $locale) {
+                    id
+                    placeId
+                    filepath
+                    place {
+                      id
+                      slugOrId
+                      slug
+                      name
+                      icon
+                      lat
+                      lng
+                      attraction
+                      type
+                      description
+                    }
+                  }
+                }
+                GRAPHQL,
+            [
+                'limit' => $limit,
+                'offset' => $offset,
+                'locale' => $locale,
+            ],
+            'latestPlaceImages'
+        );
+
+        $images = $data['latestPlaceImages'] ?? null;
+        if (!is_array($images)) {
+            throw new RuntimeException('GraphQL latestPlaceImages response did not contain data.latestPlaceImages.');
+        }
+
+        return array_map(
+            fn (array $image): PlaceImage => new PlaceImage(
+                $image['placeId'],
+                $image['filepath'],
+                $this->hydratePlace($image['place']),
+            ),
+            $images
+        );
+    }
+
     private function sendGraphqlQuery(string $query, array $variables, string $operation): array
     {
         $body = json_encode([
