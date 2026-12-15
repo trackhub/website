@@ -4,32 +4,6 @@
         <td>{{ version.positiveElevation|number_format(0, '', '\'') }} m</td>
         <td>{{ version.negativeElevation|number_format(0, '', '\'') }} m</td>
         <td>
-            <div class="stars-outer" id="rating-{{ version.id }}"
-                {% if version.votes > 0 %}
-                    data-toggle="tooltip" data-html="true"
-                    {% set sum = 0 %}
-                    {% for r in version.ratings %}
-                        {% set sum = sum + r.rating %}
-                    {% endfor %}
-                    title="Rating: {{ sum / version.votes }}<br>Votes: {{ version.votes }}"
-                {% endif %}
-                >
-                <div class="stars-inner"></div>
-            </div>
-
-        <!--- Show rating button if user is logged-id --->
-        {% if app.user %}
-            <button type="button" class="btn"
-                    data-toggle="modal"
-                    data-target="#ratingModal"
-                    data-version="{{ version.id }}"
-                    data-path="{{ path('gps-rate', {'id': 'id'}) }}">
-                <i class="fas fa-bars"></i>
-            </button>
-        {% endif %}
-
-        </td>
-        <td>
             {% if version.difficulty == 'white' %}
                 <img src="{{ asset('images/trackhub/difficulty/white-circle-48x48.png') }}">
             {% elseif version.difficulty == 'green' %}
@@ -86,15 +60,6 @@
         buttonToggle.addEventListener('click', function () {
             track.toggle();
         });
-
-        {% set sum = 0 %}
-        {% for r in version.ratings %}
-            {% set sum = sum + r.rating %}
-        {% endfor %}
-
-        const starRating = new StarRating("#rating-{{ version.id }}");
-        starRating.setRating({{ sum }}, {{ version.votes }});
-
     }
     {% endfor %}
 </script>
