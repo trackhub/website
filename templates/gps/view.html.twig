@@ -1,7 +1,7 @@
 {% extends "base.html.twig" %}
 
 {% block content %}
-    <h1>{{ track.name(app.request.locale) }}</h1>
+    <h1>{{ track.name }}</h1>
 
     {% if canEdit %}
         <a href="{{ path('app_track_edit', {id: track.id}) }}" class="btn btn-info">{{ 'Edit'|trans }}</a>
@@ -23,9 +23,9 @@
         <a href="{{ path('hwi_oauth_connect') }}" class="btn btn-success">{{ 'Add pictures'|trans }}</a>
     {% endif %}
 
-    {% if track.description(app.request.locale) %}
+    {% if track.description %}
         <hr>
-        {{ track.description(app.request.locale)|raw }}
+        {{ track.description }}
     {% endif %}
 
     <hr>
@@ -62,12 +62,12 @@
                 <td>{{ 'Include in export'|trans }}</td>
             </tr>
             {# Render versions on map #}
-            {% include "include/mapVersion.html.twig" with { "versions" : track.versions, "color" : 'red', 'class' : 'main' } only %}
-            {% include "include/mapVersion.html.twig" with { "versions" : track.UphillVersions(true), "color" : "blue", 'class' : 'uphill'} only %}
-            {% include "include/mapVersion.html.twig" with { "versions" : track.downhillVersions(true), "color" : "yellow", 'class' : 'downhill' } only %}
+            {% include "include/mapVersion.html.twig" with { "versions" : trackDB.versions, "color" : 'red', 'class' : 'main' } only %}
+            {% include "include/mapVersion.html.twig" with { "versions" : trackDB.UphillVersions(true), "color" : "blue", 'class' : 'uphill'} only %}
+            {% include "include/mapVersion.html.twig" with { "versions" : trackDB.downhillVersions(true), "color" : "yellow", 'class' : 'downhill' } only %}
         </table>
 
-        <a class="btn btn-success" href="{{ path('gps-download', {id: track.id}) }}">{{ 'Download main track'|trans }}</a>
+        <a class="btn btn-success" href="{{ path('gps-download', {id: trackDB.id}) }}">{{ 'Download main track'|trans }}</a>
         <input type="submit" class="btn btn-success" value="{{ 'Download selected versions'|trans }}">
     </form>
 
@@ -79,7 +79,7 @@
     </div>
 
     <div>
-        {% for youtube in track.videosYoutube %}
+        {% for youtube in trackDB.videosYoutube %}
             <iframe width="560" height="315"
                     src="https://www.youtube.com/embed/{{ youtube.link }}"
                     frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
@@ -87,9 +87,9 @@
         {% endfor %}
     </div>
 
-    {% if track.images is not empty %}
+    {% if trackDB.images is not empty %}
         <div class="uploaded_images" >
-            {% for image in track.images %}
+            {% for image in trackDB.images %}
                 <a href="{{ app_track_image(image, 1280, 720) }}"
                    data-toggle="lightbox"
                    data-gallery="track-images"

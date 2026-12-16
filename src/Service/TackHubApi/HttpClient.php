@@ -61,6 +61,51 @@ class HttpClient implements Client
         return $this->hydratePlace($place);
     }
 
+    public function getTrack(string $id, ?string $locale = null): Track
+    {
+        $data = $this->sendGraphqlQuery(
+            <<<'GRAPHQL'
+                query GetTrack($idOrSlug: String!, $locale: Locale) {
+                  track(idOrSlug: $idOrSlug, locale: $locale) {
+                    id
+                    slug
+                    slugOrId
+                    name
+                    description
+                    type
+                    pointNorthEastLat
+                    pointSouthWestLat
+                    pointNorthEastLng
+                    pointSouthWestLng
+                  }
+                }
+                GRAPHQL,
+            [
+                'idOrSlug' => $id,
+                'locale' => $locale,
+            ],
+            'getTrack'
+        );
+
+        $track = $data['track'] ?? null;
+        if (!is_array($track)) {
+            throw new RuntimeException('GraphQL getTrack response did not contain data.track.');
+        }
+
+        return new Track(
+            (string) ($track['id'] ?? ''),
+            $track['slug'] ?? null,
+            (string) ($track['slugOrId'] ?? ''),
+            $track['name'],
+            $track['description'],
+            (int) ($track['type'] ?? 0),
+            $track['pointNorthEastLat'],
+            $track['pointSouthWestLat'],
+            $track['pointNorthEastLng'],
+            $track['pointSouthWestLng'],
+        );
+    }
+
     /**
      * @return Place[]
      */
@@ -116,9 +161,15 @@ class HttpClient implements Client
                     filepath
                     track {
                       id
+                      slug
                       slugOrId
                       name
+                      description
                       type
+                      pointNorthEastLat
+                      pointSouthWestLat
+                      pointNorthEastLng
+                      pointSouthWestLng
                     }
                   }
                 }
@@ -143,9 +194,15 @@ class HttpClient implements Client
                 $image['filepath'],
                 new Track(
                     $image['track']['id'],
+                    $image['track']['slug'] ?? null,
                     $image['track']['slugOrId'],
                     $image['track']['name'] ?? null,
+                    $image['track']['description'] ?? null,
                     (int) $image['track']['type'],
+                    $image['track']['pointNorthEastLat'],
+                    $image['track']['pointSouthWestLat'],
+                    $image['track']['pointNorthEastLng'],
+                    $image['track']['pointSouthWestLng'],
                 ),
             ),
             $images

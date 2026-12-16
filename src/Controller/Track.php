@@ -21,6 +21,7 @@ use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tekstove\UrlVideoParser\Exception\ParseException;
@@ -285,35 +286,37 @@ class Track extends AbstractController
         );
     }
 
-    public function view($id, Request $request, TrackRepository $repo, Client $tackHubClient, ElevationDataGenerator $elevationGenerator)
+    public function view(string $id, Request $request, TrackRepository $repo, Client $tackHubClient, ElevationDataGenerator $elevationGenerator): Response
     {
-        $track = $repo->findByIdOrSlug($id);
+        $trackDB = $repo->findByIdOrSlug($id);
 
-        if (!$track) {
+        if (!$trackDB) {
             throw new NotFoundHttpException("Track not found");
         }
 
+        $track = $tackHubClient->getTrack($id, $request->getLocale());
+
         $canonicalUrl = null;
-        if ($track->getSlug()) {
+        if ($track->slug) {
             $canonicalUrl = $this->generateUrl(
                 'gps-view',
-                ['id' => $track->getSlug()],
+                ['id' => $track->slug],
             );
         }
 
-        $places = $tackHubClient->listPlacesNearTrack((string) $track->getId());
+        $places = $tackHubClient->listPlacesNearTrack($track->id);
 
         $pointsCollection = [];
 
-        foreach ($track->getVersions() as $loopIndex => $version) {
+        foreach ($trackDB->getVersions() as $loopIndex => $version) {
             $pointsCollection[] = $version->getPoints()->toArray();
         }
 
-        foreach ($track->getDownhillVersions() as $loopIndex => $item) {
+        foreach ($trackDB->getDownhillVersions() as $loopIndex => $item) {
             $pointsCollection[] = $item->getPoints()->toArray();
         }
 
-        foreach ($track->getUphillVersions() as $loopIndex => $item) {
+        foreach ($trackDB->getUphillVersions() as $loopIndex => $item) {
             $pointsCollection[] = $item->getPoints()->toArray();
         }
 
@@ -328,7 +331,7 @@ class Track extends AbstractController
 
         $dataSets = [];
         reset($values);
-        for ($q = 0; $q < $track->getVersions()->count(); $q++) {
+        for ($q = 0; $q < $trackDB->getVersions()->count(); $q++) {
             $currentValues = current($values);
             foreach ($currentValues as &$value) {
                 $value = (int) $value;
@@ -344,7 +347,7 @@ class Track extends AbstractController
             next($values);
         }
 
-        for ($q = 0; $q < count($track->getDownhillVersions()); $q++) {
+        for ($q = 0; $q < count($trackDB->getDownhillVersions()); $q++) {
             $currentValues = current($values);
             foreach ($currentValues as &$value) {
                 $value = (int) $value;
@@ -360,7 +363,7 @@ class Track extends AbstractController
             next($values);
         }
 
-        for ($q = 0; $q < count($track->getUphillVersions()); $q++) {
+        for ($q = 0; $q < count($trackDB->getUphillVersions()); $q++) {
             $currentValues = current($values);
             foreach ($currentValues as &$value) {
                 $value = (int) $value;
@@ -376,18 +379,17 @@ class Track extends AbstractController
             next($values);
         }
 
-        $appTitle = $track->getName($request->getLocale());
-
         return $this->render(
             'gps/view.html.twig',
             [
+                'trackDB' => $trackDB,
                 'track' => $track,
                 'elevationData' => $dataSets,
                 'elevationLabels' => $labels,
                 'places' => $places,
                 'app_canonical_url' => $canonicalUrl,
-                'app_title' => $appTitle,
-                'canEdit' => $this->isGranted('edit', $track),
+                'app_title' => $track->name,
+                'canEdit' => $this->isGranted('edit', $trackDB),
             ]
         );
     }
@@ -403,7 +405,7 @@ class Track extends AbstractController
         $exporter->addPlaces($places);
         $exported = $exporter->export(Exporter::FORMAT_GPX);
 
-        $response = new \Symfony\Component\HttpFoundation\Response(
+        $response = new Response(
             $exported,
             200,
             [
@@ -431,7 +433,7 @@ class Track extends AbstractController
 
         $exported = $exporter->export(Exporter::FORMAT_GPX);
 
-        return new \Symfony\Component\HttpFoundation\Response(
+        return new Response(
             $exported,
             200,
             [
