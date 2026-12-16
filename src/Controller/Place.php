@@ -172,7 +172,7 @@ class Place extends AbstractController
         );
     }
 
-    public function view(string $id, Request $request, Client $client, LoggerInterface $logger)
+    public function view(string $id, Request $request, Client $client)
     {
         $locale = $request->getLocale();
         $place = $client->getPlace($id, $locale);

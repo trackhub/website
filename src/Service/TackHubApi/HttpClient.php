@@ -6,6 +6,8 @@ namespace App\Service\TackHubApi;
 
 use App\Service\TackHubApi\Response\Place;
 use App\Service\TackHubApi\Response\PlaceImage;
+use App\Service\TackHubApi\Response\PlaceListResult;
+use App\Service\TackHubApi\Response\PlacesResult;
 use App\Service\TackHubApi\Response\Track;
 use App\Service\TackHubApi\Response\TrackImage;
 use GuzzleHttp\Psr7\Request;
@@ -257,6 +259,58 @@ class HttpClient implements Client
             ),
             $images
         );
+    }
+
+    public function places(
+        ?int $limit = null,
+        ?int $offset = null,
+        ?string $order = null,
+        ?string $locale = null,
+    ): PlacesResult {
+        $data = $this->sendGraphqlQuery(
+            <<<'GRAPHQL'
+                query Places($limit: Int, $offset: Int, $order: PlaceOrder, $locale: Locale) {
+                  places(limit: $limit, offset: $offset, order: $order, locale: $locale) {
+                    totalItems
+                    places {
+                      id
+                      slugOrId
+                      slug
+                      type
+                      name
+                      description
+                      icon
+                      lat
+                      lng
+                      attraction
+                      images {
+                        placeId
+                        filepath
+                      }
+                    }
+                  }
+                }
+                GRAPHQL,
+            [
+                'limit' => $limit,
+                'offset' => $offset,
+                'order' => $order,
+                'locale' => $locale,
+            ],
+            'places'
+        );
+
+        $result = $data['places'] ?? null;
+        if (!is_array($result) || !is_array($result['places'] ?? null)) {
+            throw new RuntimeException('GraphQL places response did not contain data.places.places.');
+        }
+
+        $places = array_map(
+            fn (array $place): Place => $this->hydratePlace($place),
+            $result['places']
+        );
+
+        return new PlacesResult($places, (int) ($result['totalItems'] ?? 0));
     }
 
     private function sendGraphqlQuery(string $query, array $variables, string $operation): array
