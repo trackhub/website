@@ -41,6 +41,7 @@ class HttpClient implements Client
                     lat
                     lng
                     attraction
+                    createdAt
                     images {
                         placeId
                         filepath
@@ -127,6 +128,7 @@ class HttpClient implements Client
                     lat
                     lng
                     attraction
+                    createdAt
                     images {
                         placeId
                         filepath
@@ -234,6 +236,7 @@ class HttpClient implements Client
                       attraction
                       type
                       description
+                      createdAt
                     }
                   }
                 }
@@ -283,6 +286,7 @@ class HttpClient implements Client
                       lat
                       lng
                       attraction
+                      createdAt
                       images {
                         placeId
                         filepath
@@ -367,7 +371,8 @@ class HttpClient implements Client
             $place['attraction'],
             $place['type'],
             $place['description'],
-            $images
+            $images,
+            (string) ($place['createdAt'] ?? ''),
         );
     }
 }

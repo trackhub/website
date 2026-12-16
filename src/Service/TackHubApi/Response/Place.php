@@ -24,6 +24,8 @@ class Place
 
     public readonly int $type;
 
+    public readonly \DateTimeImmutable $createdAt;
+
     public readonly array $images;
 
     public function __construct(
@@ -38,6 +40,7 @@ class Place
         int $type,
         ?string $description,
         array $images,
+        string|\DateTimeImmutable $createdAt
     ) {
         $this->id = $id;
         $this->slugOrId = $slugOrId;
@@ -49,6 +52,7 @@ class Place
         $this->attraction = $attraction;
         $this->type = $type;
         $this->description = $description;
+        $this->createdAt = $createdAt instanceof \DateTimeImmutable ? $createdAt : new \DateTimeImmutable($createdAt);
         $this->addImages($images);
     }
 

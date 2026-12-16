@@ -4,12 +4,9 @@ namespace App\Controller;
 
 use App\Entity\Place\Slug;
 use App\Service\TackHubApi\Client;
-use App\Repository\PlaceRepository;
-use App\Repository\Track\SlugRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\QueryBuilder;
+use Knp\Component\Pager\Event\Subscriber\Paginate\Callback\CallbackPagination;
 use Knp\Component\Pager\PaginatorInterface;
-use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormError;
@@ -17,11 +14,27 @@ use Symfony\Component\HttpFoundation\Request;
 
 class Place extends AbstractController
 {
-    public function index(Request $request, PaginatorInterface $paginator, PlaceRepository $repo)
+    public function index(Request $request, PaginatorInterface $paginator, Client $client)
     {
-        /** @var QueryBuilder $qb */
-        $qb = $repo->createQueryBuilder('g')->orderBy('g.createdAt', 'DESC');
-        $places = $paginator->paginate($qb, $request->query->getInt('page', 1), 10);
+        $page = $request->query->getInt('page', 1);
+        $limit = 10;
+        $offset = ($page - 1) * $limit;
+
+        $result = $client->places(
+            limit: $limit,
+            offset: $offset,
+            order: 'CREATED_AT_DESC',
+            locale: $request->getLocale(),
+        );
+
+        $places = $paginator->paginate(
+            new CallbackPagination(
+                fn (): int => $result->totalItems,
+                fn (): array => $result->places,
+            ),
+            $page,
+            $limit,
+        );
 
         return $this->render(
             'place/index.html.twig',
