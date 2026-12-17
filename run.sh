@@ -36,6 +36,7 @@ fi
 
 if [ $# -eq 0 ]
   then
+    "${COMPOSE_CMD[@]}" -p track build
     "${COMPOSE_CMD[@]}" -p track up
 else
   "${COMPOSE_CMD[@]}" -p track "$@"
