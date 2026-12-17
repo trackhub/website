@@ -25,8 +25,8 @@ fi
 echo "Runtime: $RUNTIME"
 echo "COMPOSE: $COMPOSE_CMD"
 
-$RUNTIME build --tag=trackhub-web ./docker/web/
-"${COMPOSE_CMD[@]}" -p track build
+$RUNTIME build --no-cache --tag=trackhub-web ./docker/web/
+"${COMPOSE_CMD[@]}" -p track build --no-cache
 
 if [[ "$1" == "-p" ]]; then
     "${COMPOSE_CMD[@]}" -p track -f docker-compose.yml -f docker-compose-prod.yml build
@@ -36,6 +36,7 @@ fi
 
 if [ $# -eq 0 ]
   then
+    "${COMPOSE_CMD[@]}" -p track build --no-cache
     "${COMPOSE_CMD[@]}" -p track up
 else
   "${COMPOSE_CMD[@]}" -p track "$@"
