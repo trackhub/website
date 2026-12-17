@@ -8,7 +8,7 @@
     <br><br>
 
     {% if places.getTotalItemCount == 0 %}
-        <h1>There are not places yet</h1>
+        <h1>There are no places yet</h1>
         <br>
         Be the first adding a place.
     {% else %}
@@ -19,7 +19,6 @@
                 <th scope="col" class="d-none d-md-table-cell">{{ "Added"|trans}}</th>
                 <th scope="col">{{ "Name"|trans }}</th>
                 <th scope="col" class="d-none d-md-table-cell">{{ "Type"|trans }}</th>
-                <th scope="col" class="d-none d-md-table-cell">{{ "Send by"|trans }}</th>
                 <th></th>
             </tr>
             </thead>
@@ -29,9 +28,8 @@
 
                     <th scope="row">{{ loop.index + (places.itemNumberPerPage * (places.currentPageNumber - 1)) }}</th>
                     <td class="d-none d-md-table-cell">{{ place.createdAt|date("d M Y") }}</td>
-                    <td>{{ place.name(app.request.locale) }}</td>
+                    <td>{{ place.name }}</td>
                     <td class="d-none d-md-table-cell">{{ place.type|app_place_type|trans }}</td>
-                    <td class="d-none d-md-table-cell">{{ place.sendBy.nickname }}</td>
                     <th>
                         <span class="clickable-icon icon-view-on-map"
                               data-lat="{{ place.lat }}"

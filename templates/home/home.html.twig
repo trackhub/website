@@ -48,8 +48,6 @@
                   }
                 }`
             ).then(r => {
-                console.log(r);
-
                 for (let track of r.cycling) {
                     let el = document.createElement('li');
                     let link = document.createElement('a');
@@ -414,7 +412,7 @@
             }
 
             window.graphQL.query(`{
-                listPlaces(
+                placesMap(
                     skipPlaces: [` + fetchedPLacesIds.map(id => `"${id}"`).join(",") + `],
                     neLat: ` + map.getBounds().getNorthEast().lat + `,
                     swLat: ` + map.getBounds().getSouthWest().lat + `,
@@ -433,7 +431,7 @@
                     }
                 }
             }`).then(r => {
-                placesProcessor(r.listPlaces);
+                placesProcessor(r.placesMap);
             })
         }
 
