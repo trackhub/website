@@ -18,6 +18,8 @@ RUN composer install --no-dev --prefer-dist --no-interaction -o && \
     yarn encore production && \
     rm -rf node_modules
 
+USER root
+
 EXPOSE 80
 
 CMD ["apachectl", "-D", "FOREGROUND"]
