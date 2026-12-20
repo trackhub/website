@@ -1,0 +1,23 @@
+# Build context: repository root
+#   docker build -f docker/web/prod/Dockerfile.k8s -t trackhub-web:k8s .
+FROM trackhub-web
+
+ENV APP_ENV="prod" \
+    APP_DEBUG="0"
+
+WORKDIR /var/www
+
+COPY . .
+
+RUN chown -R www-data:www-data /var/www && \
+
+USER www-data
+
+RUN composer install --no-dev --prefer-dist --no-interaction -o && \
+    yarn install --frozen-lockfile && \
+    yarn encore production && \
+    rm -rf node_modules
+
+EXPOSE 80
+
+CMD ["apachectl", "-D", "FOREGROUND"]
