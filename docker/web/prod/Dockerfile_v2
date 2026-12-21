@@ -21,6 +21,8 @@ RUN composer install --no-dev --prefer-dist --no-interaction -o && \
 
 USER root
 
+USER root
+
 EXPOSE 80
 
 CMD ["apachectl", "-D", "FOREGROUND"]
