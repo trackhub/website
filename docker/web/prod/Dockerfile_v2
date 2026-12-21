@@ -9,7 +9,7 @@ WORKDIR /var/www
 
 COPY . .
 
-RUN chown -R www-data:www-data /var/www && \
+RUN chown -R www-data:www-data /var/www
 
 USER www-data
 
@@ -17,6 +17,8 @@ RUN composer install --no-dev --prefer-dist --no-interaction -o && \
     yarn install --frozen-lockfile && \
     yarn encore production && \
     rm -rf node_modules
+
+USER root
 
 EXPOSE 80
 
