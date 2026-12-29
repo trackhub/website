@@ -21,7 +21,7 @@ RUN composer install --no-dev --prefer-dist --no-interaction -o && \
 
 USER root
 
-USER root
+RUN ln -sf /dev/stderr /var/log/apache2/error.log
 
 EXPOSE 80
 
